@@ -32,9 +32,9 @@
             this.Ms_Menu = new System.Windows.Forms.MenuStrip();
             this.Tsmi_Ouc = new System.Windows.Forms.ToolStripMenuItem();
             this.Tsmi_S7 = new System.Windows.Forms.ToolStripMenuItem();
-            this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.Tssi_Tip = new System.Windows.Forms.ToolStripStatusLabel();
             this.Tspb_Progress = new System.Windows.Forms.ToolStripProgressBar();
+            this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.Ms_Menu.SuspendLayout();
             this.statusStrip1.SuspendLayout();
             this.SuspendLayout();
@@ -64,18 +64,6 @@
             this.Tsmi_S7.Text = "S7协议通信";
             this.Tsmi_S7.Click += new System.EventHandler(this.Tsmi_S7_Click);
             // 
-            // statusStrip1
-            // 
-            this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.Tssi_Tip,
-            this.Tspb_Progress});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 700);
-            this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(902, 22);
-            this.statusStrip1.SizingGrip = false;
-            this.statusStrip1.TabIndex = 2;
-            this.statusStrip1.Text = "statusStrip1";
-            // 
             // Tssi_Tip
             // 
             this.Tssi_Tip.Margin = new System.Windows.Forms.Padding(15, 3, 0, 2);
@@ -89,6 +77,18 @@
             // 
             this.Tspb_Progress.Name = "Tspb_Progress";
             this.Tspb_Progress.Size = new System.Drawing.Size(100, 16);
+            // 
+            // statusStrip1
+            // 
+            this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.Tssi_Tip,
+            this.Tspb_Progress});
+            this.statusStrip1.Location = new System.Drawing.Point(0, 700);
+            this.statusStrip1.Name = "statusStrip1";
+            this.statusStrip1.Size = new System.Drawing.Size(902, 22);
+            this.statusStrip1.SizingGrip = false;
+            this.statusStrip1.TabIndex = 2;
+            this.statusStrip1.Text = "statusStrip1";
             // 
             // MainForm
             // 
@@ -121,9 +121,9 @@
         private System.Windows.Forms.MenuStrip Ms_Menu;
         private System.Windows.Forms.ToolStripMenuItem Tsmi_Ouc;
         private System.Windows.Forms.ToolStripMenuItem Tsmi_S7;
-        private System.Windows.Forms.StatusStrip statusStrip1;
         private System.Windows.Forms.ToolStripStatusLabel Tssi_Tip;
         private System.Windows.Forms.ToolStripProgressBar Tspb_Progress;
+        private System.Windows.Forms.StatusStrip statusStrip1;
     }
 }
 

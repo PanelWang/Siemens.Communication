@@ -888,7 +888,7 @@
             this.P_Content.Controls.Add(this.Gb_Write);
             this.P_Content.Controls.Add(this.Gb_Config);
             this.P_Content.Controls.Add(this.Gb_Data);
-            this.P_Content.Location = new System.Drawing.Point(2, 1);
+            this.P_Content.Location = new System.Drawing.Point(12, 12);
             this.P_Content.Name = "P_Content";
             this.P_Content.Size = new System.Drawing.Size(525, 479);
             this.P_Content.TabIndex = 3;
@@ -908,13 +908,14 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSize = true;
-            this.ClientSize = new System.Drawing.Size(556, 496);
+            this.ClientSize = new System.Drawing.Size(620, 571);
             this.Controls.Add(this.P_Content);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "OUCForm";
             this.ShowIcon = false;
             this.Text = "开放式用户通信";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.OUCForm_FormClosing);
             this.Load += new System.EventHandler(this.OUCForm_Load);
             this.Shown += new System.EventHandler(this.OUCForm_Shown);
             this.Gb_Config.ResumeLayout(false);

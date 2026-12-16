@@ -15,6 +15,7 @@ namespace ComponentPanel.Siemens.Communication
 
             var mdiClient = this.Controls.OfType<MdiClient>().FirstOrDefault();
             mdiClient.BackColor = SystemColors.Control;
+            this.LayoutMdi(MdiLayout.Cascade);
         }
 
         private void Tsmi_Ouc_Click(object sender, EventArgs e)
@@ -50,10 +51,10 @@ namespace ComponentPanel.Siemens.Communication
             form.ControlBox = false;
             form.MinimizeBox = false;
             form.MaximizeBox = false;
-            form.FormBorderStyle = FormBorderStyle.None;
             form.MdiParent = this;
+            form.StartPosition = FormStartPosition.Manual;
+            form.Location = new Point(0, 0);
             form.Show();
-            form.WindowState = FormWindowState.Maximized;
         }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)

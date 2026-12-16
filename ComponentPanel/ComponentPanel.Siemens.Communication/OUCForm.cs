@@ -16,7 +16,6 @@ namespace ComponentPanel.Siemens.Communication
         private int receiveTotal = 0;
         private byte[] lastFrame = new byte[dataLength];
         private byte[] recebuffer = new byte[bufferLength];
-        private ArraySegment<byte> sendSegment = new ArraySegment<byte>(new byte[dataLength]);
         private TextBoxModel[] tbms = null;
         private TextBoxModel selectWrite = null;
         private bool isReceiving = true;
@@ -52,6 +51,12 @@ namespace ComponentPanel.Siemens.Communication
 
             string ip = Tb_IP.Text.Trim();
             int port = int.Parse(Tb_Port.Text.Trim());
+            if(string.IsNullOrEmpty(ip) || port == 0)
+            {
+                MessageBox.Show("请输入正确的IP地址和端口号。");
+                Btn_Connect.Enabled = true;
+                return;
+            }
             IPEndPoint ipep = new IPEndPoint(IPAddress.Parse(ip), port);
 
             client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -277,6 +282,15 @@ namespace ComponentPanel.Siemens.Communication
             Cb_Type.SelectedIndex = parts[0];
         }
 
-        
+        private void OUCForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            isReceiving = false;
+            try { client?.Shutdown(SocketShutdown.Both); } catch { }
+            client?.Close();
+
+            recebuffer = null;
+            lastFrame = null;
+            receiveTotal = 0;
+        }
     }
 }
