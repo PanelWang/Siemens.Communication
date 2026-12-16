@@ -10,124 +10,122 @@ namespace ComponentPanel.Siemens.Communication
         /// <summary>
         /// 获取Bool类型数据
         /// </summary>
-        /// <param name="segment">字节数组</param>
+        /// <param name="bytes">字节数组</param>
         /// <param name="byteOffset">字节偏移量</param>
         /// <param name="bitOffset">位偏移量</param>
-        public static bool GetBoolFromByteArray(ArraySegment<byte> segment, int byteOffset,int bitOffset)
+        public static bool GetBoolFromByteArray(byte[] bytes, int byteOffset,int bitOffset)
         {
-            if(CheckDataAndOffset(segment, byteOffset, 1))
+            if(IsInvalidDataOrOffset(bytes, 1, byteOffset, bitOffset))
             {
                 throw new ArgumentException("字节数组或字节偏移量无效");
             }
-            return (segment.Array[segment.Offset + byteOffset] & (1 << bitOffset)) != 0;
+            return (bytes[byteOffset] & (1 << bitOffset)) != 0;
         }
 
-        public static void WriteBoolToByteArray(ArraySegment<byte> segment, int byteOffset, int bitOffset, bool value)
+        public static void WriteBoolToByteArray(byte[] bytes, int byteOffset, int bitOffset, bool value)
         {
-            if (CheckDataAndOffset(segment, byteOffset, 1))
+            if (IsInvalidDataOrOffset(bytes, 1, byteOffset, bitOffset))
             {
                 throw new ArgumentException("字节数组或字节偏移量无效");
             }
-            int index = segment.Offset + byteOffset;
+
             byte mask = (byte)(1 << bitOffset);
             if (value)
             {
-                segment.Array[index] |= mask;
+                bytes[byteOffset] |= mask;
             }
             else
             {
-                segment.Array[index] &= (byte)~mask;
+                bytes[byteOffset] &= (byte)~mask;
             }
         }
 
         /// <summary>
         /// 获取Byte类型数据
         /// </summary>
-        /// <param name="segment">字节数组</param>
+        /// <param name="bytes">字节数组</param>
         /// <param name="byteOffset">字节偏移量</param>
-        public static byte GetByteFromByteArray(ArraySegment<byte> segment, int byteOffset)
+        public static byte GetByteFromByteArray(byte[] bytes, int byteOffset)
         {
-            if (CheckDataAndOffset(segment, byteOffset, 1))
+            if (IsInvalidDataOrOffset(bytes, 1, byteOffset))
             {
                 throw new ArgumentException("字节数组或字节偏移量无效");
             }
-            return segment.Array[segment.Offset + byteOffset];
+            return bytes[byteOffset];
         }
         
-        public static void WriteByteToByteArray(ArraySegment<byte> segment, int byteOffset, byte value)
+        public static void WriteByteToByteArray(byte[] bytes, int byteOffset, byte value)
         {
-            if (CheckDataAndOffset(segment, byteOffset, 1))
+            if (IsInvalidDataOrOffset(bytes, 1, byteOffset))
             {
                 throw new ArgumentException("字节数组或字节偏移量无效");
             }
-            segment.Array[segment.Offset + byteOffset] = value;
+            bytes[byteOffset] = value;
         }
 
         /// <summary>
         /// 获取Short类型数据
         /// </summary>
-        /// <param name="segment">字节数组</param>
+        /// <param name="bytes">字节数组</param>
         /// <param name="byteOffset">字节偏移量</param>
         /// <param name="dataFormat">字节数据格式（大小端模式）</param>
-        public static short GetShortFromByteArray(ArraySegment<byte> segment, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
+        public static short GetShortFromByteArray(byte[] bytes, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
         {
-            return unchecked((short)GetUShortFromByteArray(segment, byteOffset, dataFormat));
+            return unchecked((short)GetUShortFromByteArray(bytes, byteOffset, dataFormat));
         }
         
         /// <summary>
         /// 获取UShort类型数据
         /// </summary>
-        /// <param name="segment">字节数组</param>
+        /// <param name="bytes">字节数组</param>
         /// <param name="byteOffset">字节偏移量</param>
         /// <param name="dataFormat">字节数据格式（大小端模式）</param>
-        public static ushort GetUShortFromByteArray(ArraySegment<byte> segment, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
+        public static ushort GetUShortFromByteArray(byte[] bytes, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
         {
-            if (CheckDataAndOffset(segment, byteOffset, 2))
+            if (IsInvalidDataOrOffset(bytes, 2, byteOffset))
             {
                 throw new ArgumentException("字节数组或字节偏移量无效");
             }
 
-            int start = segment.Offset + byteOffset;
-            byte b0 = segment.Array[start];
-            byte b1 = segment.Array[start + 1];
+            byte b0 = bytes[byteOffset];
+            byte b1 = bytes[byteOffset + 1];
 
             return dataFormat == DataFormat.ABCD ? (ushort)((b0 << 8) | b1) : (ushort)((b1 << 8) | b0);
         }
 
-        public static void WriteUShortToByteArray(ArraySegment<byte> segment, int byteOffset, ushort value, DataFormat dataFormat = DataFormat.ABCD)
+        public static void WriteUShortToByteArray(byte[] bytes, int byteOffset, ushort value, DataFormat dataFormat = DataFormat.ABCD)
         {
-            if (CheckDataAndOffset(segment, byteOffset, 2))
+            if (IsInvalidDataOrOffset(bytes, 2, byteOffset))
             {
                 throw new ArgumentException("字节数组或字节偏移量无效");
             }
 
-            int start = segment.Offset + byteOffset;
             if (dataFormat == DataFormat.ABCD)
             {
-                segment.Array[start] = (byte)(value >> 8);
-                segment.Array[start + 1] = (byte)(value & 0xFF);
+                bytes[byteOffset] = (byte)(value >> 8);
+                bytes[byteOffset + 1] = (byte)(value & 0xFF);
             }
             else
             {
-                segment.Array[start] = (byte)(value & 0xFF);
-                segment.Array[start + 1] = (byte)(value >> 8);
+                bytes[byteOffset] = (byte)(value & 0xFF);
+                bytes[byteOffset + 1] = (byte)(value >> 8);
             }
         }
 
-        public static void WriteShortToByteArray(ArraySegment<byte> segment, int byteOffset, short value, DataFormat dataFormat = DataFormat.ABCD)
+        public static void WriteShortToByteArray(byte[] bytes, int byteOffset, short value, DataFormat dataFormat = DataFormat.ABCD)
         {
-            WriteUShortToByteArray(segment, byteOffset, unchecked((ushort)value), dataFormat);
+            WriteUShortToByteArray(bytes, byteOffset, unchecked((ushort)value), dataFormat);
         }
 
         /// <summary>
         /// 获取Int类型数据
         /// </summary>
-        /// <param name="segment">字节数组</param>
+        /// <param name="bytes">字节数组</param>
         /// <param name="byteOffset">字节偏移量</param>
         /// <param name="dataFormat">字节数据格式（大小端模式）</param>
-        public static int GetIntFromByteArray(ArraySegment<byte> segment, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
+        public static int GetIntFromByteArray(byte[] bytes, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
         {
-            return unchecked((int)GetUIntFromByteArray(segment, byteOffset, dataFormat));
+            return unchecked((int)GetUIntFromByteArray(bytes, byteOffset, dataFormat));
         }
         /// <summary>
         /// 获取UInt类型数据
@@ -135,18 +133,17 @@ namespace ComponentPanel.Siemens.Communication
         /// <param name="data">字节数组</param>
         /// <param name="byteOffset">字节偏移量</param>
         /// <param name="dataFormat">字节数据格式（大小端模式）</param>
-        public static uint GetUIntFromByteArray(ArraySegment<byte> segment, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
+        public static uint GetUIntFromByteArray(byte[] bytes, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
         {
-            if (CheckDataAndOffset(segment, byteOffset, 4))
+            if (IsInvalidDataOrOffset(bytes, 4, byteOffset))
             {
                 throw new ArgumentException("字节数组或字节偏移量无效");
             }
 
-            int start = segment.Offset + byteOffset;
-            byte b0 = segment.Array[start];
-            byte b1 = segment.Array[start + 1];
-            byte b2 = segment.Array[start + 2];
-            byte b3 = segment.Array[start + 3];
+            byte b0 = bytes[byteOffset];
+            byte b1 = bytes[byteOffset + 1];
+            byte b2 = bytes[byteOffset + 2];
+            byte b3 = bytes[byteOffset + 3];
 
             switch (dataFormat)
             {
@@ -161,14 +158,12 @@ namespace ComponentPanel.Siemens.Communication
             }
         }
 
-        public static void WriteUIntToByteArray(ArraySegment<byte> segment, int byteOffset, uint value, DataFormat dataFormat = DataFormat.ABCD)
+        public static void WriteUIntToByteArray(byte[] bytes, int byteOffset, uint value, DataFormat dataFormat = DataFormat.ABCD)
         {
-            if (CheckDataAndOffset(segment, byteOffset, 4))
+            if (IsInvalidDataOrOffset(bytes, 4, byteOffset))
             {
                 throw new ArgumentException("字节数组或字节偏移量无效");
             }
-
-            int start = segment.Offset + byteOffset;
 
             byte b0 = (byte)(value >> 24);
             byte b1 = (byte)(value >> 16);
@@ -178,38 +173,38 @@ namespace ComponentPanel.Siemens.Communication
             switch (dataFormat)
             {
                 case DataFormat.ABCD:
-                    segment.Array[start] = b0;
-                    segment.Array[start + 1] = b1;
-                    segment.Array[start + 2] = b2;
-                    segment.Array[start + 3] = b3;
+                    bytes[byteOffset] = b0;
+                    bytes[byteOffset + 1] = b1;
+                    bytes[byteOffset + 2] = b2;
+                    bytes[byteOffset + 3] = b3;
                     break;
 
                 case DataFormat.BADC:
-                    segment.Array[start] = b1;
-                    segment.Array[start + 1] = b0;
-                    segment.Array[start + 2] = b3;
-                    segment.Array[start + 3] = b2;
+                    bytes[byteOffset] = b1;
+                    bytes[byteOffset+1] = b0;
+                    bytes[byteOffset+2] = b3;
+                    bytes[byteOffset+3] = b2;
                     break;
 
                 case DataFormat.CDAB:
-                    segment.Array[start] = b2;
-                    segment.Array[start + 1] = b3;
-                    segment.Array[start + 2] = b0;
-                    segment.Array[start + 3] = b1;
+                    bytes[byteOffset] = b2;
+                    bytes[byteOffset+1] = b3;
+                    bytes[byteOffset+2] = b0;
+                    bytes[byteOffset+3] = b1;
                     break;
 
                 default: // DCBA
-                    segment.Array[start] = b3;
-                    segment.Array[start + 1] = b2;
-                    segment.Array[start + 2] = b1;
-                    segment.Array[start + 3] = b0;
+                    bytes[byteOffset] = b3;
+                    bytes[byteOffset+1] = b2;
+                    bytes[byteOffset+2] = b1;
+                    bytes[byteOffset+3] = b0;
                     break;
             }
         }
 
-        public static void WriteIntToByteArray(ArraySegment<byte> segment, int byteOffset, int value, DataFormat dataFormat = DataFormat.ABCD)
+        public static void WriteIntToByteArray(byte[] bytes, int byteOffset, int value, DataFormat dataFormat = DataFormat.ABCD)
         {
-            WriteUIntToByteArray(segment, byteOffset, unchecked((uint)value), dataFormat);
+            WriteUIntToByteArray(bytes, byteOffset, unchecked((uint)value), dataFormat);
         }
 
         /// <summary>
@@ -218,9 +213,9 @@ namespace ComponentPanel.Siemens.Communication
         /// <param name="data">字节数组</param>
         /// <param name="byteOffset">字节偏移量</param>
         /// <param name="dataFormat">字节数据格式（大小端模式）</param>
-        public static long GetLongFromByteArray(ArraySegment<byte> segment, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
+        public static long GetLongFromByteArray(byte[] bytes, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
         {
-            return unchecked((long)GetULongFromByteArray(segment, byteOffset, dataFormat));
+            return unchecked((long)GetULongFromByteArray(bytes, byteOffset, dataFormat));
         }
         /// <summary>
         /// 获取Ulong类型数据
@@ -228,22 +223,21 @@ namespace ComponentPanel.Siemens.Communication
         /// <param name="data">字节数组</param>
         /// <param name="byteOffset">字节偏移量</param>
         /// <param name="dataFormat">字节数据格式（大小端模式）</param>
-        public static ulong GetULongFromByteArray(ArraySegment<byte> segment, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
+        public static ulong GetULongFromByteArray(byte[] bytes, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
         {
-            if (CheckDataAndOffset(segment, byteOffset, 8))
+            if (IsInvalidDataOrOffset(bytes, 8, byteOffset))
             {
                 throw new ArgumentException("字节数组或字节偏移量无效");
             }
 
-            int start = segment.Offset + byteOffset;
-            byte b0 = segment.Array[start];
-            byte b1 = segment.Array[start + 1];
-            byte b2 = segment.Array[start + 2];
-            byte b3 = segment.Array[start + 3];
-            byte b4 = segment.Array[start + 4];
-            byte b5 = segment.Array[start + 5];
-            byte b6 = segment.Array[start + 6];
-            byte b7 = segment.Array[start + 7];
+            byte b0 = bytes[byteOffset];
+            byte b1 = bytes[byteOffset + 1];
+            byte b2 = bytes[byteOffset + 2];
+            byte b3 = bytes[byteOffset + 3];
+            byte b4 = bytes[byteOffset + 4];
+            byte b5 = bytes[byteOffset + 5];
+            byte b6 = bytes[byteOffset + 6];
+            byte b7 = bytes[byteOffset + 7];
 
             switch (dataFormat)
             {
@@ -266,14 +260,12 @@ namespace ComponentPanel.Siemens.Communication
         }
 
 
-        public static void WriteULongToByteArray(ArraySegment<byte> segment, int byteOffset, ulong value, DataFormat dataFormat = DataFormat.ABCD)
+        public static void WriteULongToByteArray(byte[] bytes, int byteOffset, ulong value, DataFormat dataFormat = DataFormat.ABCD)
         {
-            if (CheckDataAndOffset(segment, byteOffset, 8))
+            if (IsInvalidDataOrOffset(bytes, 8, byteOffset))
             {
                 throw new ArgumentException("字节数组或字节偏移量无效");
             }
-
-            int start = segment.Offset + byteOffset;
 
             byte b0 = (byte)(value >> 56);
             byte b1 = (byte)(value >> 48);
@@ -287,51 +279,51 @@ namespace ComponentPanel.Siemens.Communication
             switch (dataFormat)
             {
                 case DataFormat.ABCD:
-                    segment.Array[start] = b0;
-                    segment.Array[start + 1] = b1;
-                    segment.Array[start + 2] = b2;
-                    segment.Array[start + 3] = b3;
-                    segment.Array[start + 4] = b4;
-                    segment.Array[start + 5] = b5;
-                    segment.Array[start + 6] = b6;
-                    segment.Array[start + 7] = b7;
+                    bytes[byteOffset] = b0;
+                    bytes[byteOffset+1] = b1;
+                    bytes[byteOffset+2] = b2;
+                    bytes[byteOffset+3] = b3;
+                    bytes[byteOffset+4] = b4;
+                    bytes[byteOffset+5] = b5;
+                    bytes[byteOffset+6] = b6;
+                    bytes[byteOffset+7] = b7;
                     break;
                 case DataFormat.BADC:
-                    segment.Array[start] = b1;
-                    segment.Array[start + 1] = b0;
-                    segment.Array[start + 2] = b3;
-                    segment.Array[start + 3] = b2;
-                    segment.Array[start + 4] = b5;
-                    segment.Array[start + 5] = b4;
-                    segment.Array[start + 6] = b7;
-                    segment.Array[start + 7] = b6;
+                    bytes[byteOffset] = b1;
+                    bytes[byteOffset+1] = b0;
+                    bytes[byteOffset+2] = b3;
+                    bytes[byteOffset+3] = b2;
+                    bytes[byteOffset+4] = b5;
+                    bytes[byteOffset+5] = b4;
+                    bytes[byteOffset+6] = b7;
+                    bytes[byteOffset+7] = b6;
                     break;
                 case DataFormat.CDAB:
-                    segment.Array[start] = b2;
-                    segment.Array[start + 1] = b3;
-                    segment.Array[start + 2] = b0;
-                    segment.Array[start + 3] = b1;
-                    segment.Array[start + 4] = b6;
-                    segment.Array[start + 5] = b7;
-                    segment.Array[start + 6] = b4;
-                    segment.Array[start + 7] = b5;
+                    bytes[byteOffset] = b2;
+                    bytes[byteOffset+1] = b3;
+                    bytes[byteOffset+2] = b0;
+                    bytes[byteOffset+3] = b1;
+                    bytes[byteOffset+4] = b6;
+                    bytes[byteOffset+5] = b7;
+                    bytes[byteOffset+6] = b4;
+                    bytes[byteOffset+7] = b5;
                     break;
                 default:
-                    segment.Array[start] = b7;
-                    segment.Array[start + 1] = b6;
-                    segment.Array[start + 2] = b5;
-                    segment.Array[start + 3] = b4;
-                    segment.Array[start + 4] = b3;
-                    segment.Array[start + 5] = b2;
-                    segment.Array[start + 6] = b1;
-                    segment.Array[start + 7] = b0;
+                    bytes[byteOffset] = b7;
+                    bytes[byteOffset+1] = b6;
+                    bytes[byteOffset+2] = b5;
+                    bytes[byteOffset+3] = b4;
+                    bytes[byteOffset+4] = b3;
+                    bytes[byteOffset+5] = b2;
+                    bytes[byteOffset+6] = b1;
+                    bytes[byteOffset+7] = b0;
                     break;
             }
         }
 
-        public static void WriteLongToByteArray(ArraySegment<byte> segment, int byteOffset, long value, DataFormat dataFormat = DataFormat.ABCD)
+        public static void WriteLongToByteArray(byte[] bytes, int byteOffset, long value, DataFormat dataFormat = DataFormat.ABCD)
         {
-            WriteULongToByteArray(segment, byteOffset, unchecked((ulong)value), dataFormat);
+            WriteULongToByteArray(bytes, byteOffset, unchecked((ulong)value), dataFormat);
         }
 
         /// <summary>
@@ -340,18 +332,18 @@ namespace ComponentPanel.Siemens.Communication
         /// <param name="data">字节数组</param>
         /// <param name="byteOffset">字节偏移量</param>
         /// <param name="dataFormat">字节数据格式（大小端模式）</param>
-        public static unsafe float GetFloatFromByteArray(ArraySegment<byte> segment, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
+        public static unsafe float GetFloatFromByteArray(byte[] bytes, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
         {
-            uint bits = GetUIntFromByteArray(segment, byteOffset, dataFormat);
+            uint bits = GetUIntFromByteArray(bytes, byteOffset, dataFormat);
 
             //不使用 unsafe 时使用
             //return BitConverter.ToSingle(BitConverter.GetBytes(bits), 0)
             return *(float*)&bits;
         }
 
-        public static unsafe void WriteFloatToByteArray(ArraySegment<byte> segment, int byteOffset, float value, DataFormat dataFormat = DataFormat.ABCD)
+        public static unsafe void WriteFloatToByteArray(byte[] bytes, int byteOffset, float value, DataFormat dataFormat = DataFormat.ABCD)
         {
-            WriteUIntToByteArray(segment, byteOffset, *(uint*)&value, dataFormat);
+            WriteUIntToByteArray(bytes, byteOffset, *(uint*)&value, dataFormat);
         }
 
         /// <summary>
@@ -360,30 +352,26 @@ namespace ComponentPanel.Siemens.Communication
         /// <param name="data">字节数组</param>
         /// <param name="byteOffset">字节偏移量</param>
         /// <param name="dataFormat">字节数据格式（大小端模式）</param>
-        public static unsafe double GetDoubleFromByteArray(ArraySegment<byte> segment, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
+        public static unsafe double GetDoubleFromByteArray(byte[] bytes, int byteOffset, DataFormat dataFormat = DataFormat.ABCD)
         {
-            ulong bits = GetULongFromByteArray(segment, byteOffset, dataFormat);
+            ulong bits = GetULongFromByteArray(bytes, byteOffset, dataFormat);
 
             //不使用 unsafe 时使用
             //return BitConverter.ToDouble(BitConverter.GetBytes(bits), 0)
             return *(double*)&bits;
         }
 
-        public static unsafe void WriteDoubleToByteArray(ArraySegment<byte> segment, int byteOffset, double value, DataFormat dataFormat = DataFormat.ABCD)
+        public static unsafe void WriteDoubleToByteArray(byte[] bytes, int byteOffset, double value, DataFormat dataFormat = DataFormat.ABCD)
         {
-            WriteULongToByteArray(segment, byteOffset, *(ulong*)&value, dataFormat);
+            WriteULongToByteArray(bytes, byteOffset, *(ulong*)&value, dataFormat);
         }
 
-        private static bool CheckDataAndOffset(ArraySegment<byte> segment, int length, int byteOffset, int bitOffset = 0)
+        private static bool IsInvalidDataOrOffset(byte[] bytes, int length, int byteOffset, int bitOffset = 0)
         {
-            if (segment.Array == null || byteOffset < 0 || bitOffset < 0 || bitOffset > 7)
-            {
-                return true;
-            }
-            if (byteOffset + length > segment.Count)
-            {
-                return true;
-            }
+            if (bytes == null) return true;
+            if (byteOffset < 0 || length <= 0) return true;
+            if (byteOffset + length > bytes.Length) return true;
+            if (bitOffset < 0 || bitOffset > 7) return true;
             return false;
         }
     }

@@ -5,7 +5,6 @@ using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace ComponentPanel.Siemens.Communication
 {
@@ -14,12 +13,13 @@ namespace ComponentPanel.Siemens.Communication
         private Socket client;
         private const int bufferLength = 1_024;
         private const int dataLength = 124;
+        private int receiveTotal = 0;
+        private byte[] lastFrame = new byte[dataLength];
         private byte[] recebuffer = new byte[bufferLength];
-        private byte[] sendBuffer = new byte[dataLength];
         private ArraySegment<byte> sendSegment = new ArraySegment<byte>(new byte[dataLength]);
         private TextBoxModel[] tbms = null;
         private TextBoxModel selectWrite = null;
-        private static bool isReceiving = true;
+        private bool isReceiving = true;
 
         public OUCForm()
         {
@@ -62,15 +62,15 @@ namespace ComponentPanel.Siemens.Communication
         private void Btn_DisConnect_Click(object sender, System.EventArgs e)
         {
             isReceiving = false;
-            try { client.Shutdown(SocketShutdown.Both); } catch { }
-            client.Close();
-            EnableButton(false);
+            try { client?.Shutdown(SocketShutdown.Both); } catch { }
+            client?.Close();
 
-            //重置显示
-            foreach (TextBoxModel item in tbms)
-            {
-                item.TextBox.Text = "";
-            }
+            Array.Clear(recebuffer, 0, recebuffer.Length);
+            Array.Clear(lastFrame, 0, lastFrame.Length);
+            receiveTotal = 0;
+
+            EnableButton(false);
+            foreach (TextBoxModel item in tbms) item.TextBox.Text = "";
         }
 
         private void Btn_Write_Click(object sender, System.EventArgs e)
@@ -81,50 +81,46 @@ namespace ComponentPanel.Siemens.Communication
                 MessageBox.Show("请输入要写入的值。");
                 return;
             }
-            if(sendSegment == null || sendSegment.Count == 0)
-            {
-                MessageBox.Show("等待数据重新写入");
-                return;
-            }
+            byte[] frameToSend = (byte[])lastFrame.Clone();
 
             try
             {
                 switch (selectWrite.DataType)
                 {
                     case DataType.Bool:
-                        DataConvert.WriteBoolToByteArray(sendSegment, selectWrite.ByteOffset, selectWrite.BitOffset, bool.Parse(value));
+                        DataConvert.WriteBoolToByteArray(frameToSend, selectWrite.ByteOffset, selectWrite.BitOffset, bool.Parse(value));
                         break;
                     case DataType.Byte:
-                        DataConvert.WriteByteToByteArray(sendSegment, selectWrite.ByteOffset, byte.Parse(value));
+                        DataConvert.WriteByteToByteArray(frameToSend, selectWrite.ByteOffset, byte.Parse(value));
                         break;
                     case DataType.Short:
-                        DataConvert.WriteShortToByteArray(sendSegment, selectWrite.ByteOffset, short.Parse(value));
+                        DataConvert.WriteShortToByteArray(frameToSend, selectWrite.ByteOffset, short.Parse(value));
                         break;
                     case DataType.UShort:
-                        DataConvert.WriteUShortToByteArray(sendSegment, selectWrite.ByteOffset, ushort.Parse(value));
+                        DataConvert.WriteUShortToByteArray(frameToSend, selectWrite.ByteOffset, ushort.Parse(value));
                         break;
                     case DataType.Int:
-                        DataConvert.WriteIntToByteArray(sendSegment, selectWrite.ByteOffset, int.Parse(value));
+                        DataConvert.WriteIntToByteArray(frameToSend, selectWrite.ByteOffset, int.Parse(value));
                         break;
                     case DataType.UInt:
-                        DataConvert.WriteUIntToByteArray(sendSegment, selectWrite.ByteOffset, uint.Parse(value));
+                        DataConvert.WriteUIntToByteArray(frameToSend, selectWrite.ByteOffset, uint.Parse(value));
                         break;
                     case DataType.Long:
-                        DataConvert.WriteLongToByteArray(sendSegment, selectWrite.ByteOffset, long.Parse(value));
+                        DataConvert.WriteLongToByteArray(frameToSend, selectWrite.ByteOffset, long.Parse(value));
                         break;
                     case DataType.ULong:
-                        DataConvert.WriteULongToByteArray(sendSegment, selectWrite.ByteOffset, ulong.Parse(value));
+                        DataConvert.WriteULongToByteArray(frameToSend, selectWrite.ByteOffset, ulong.Parse(value));
                         break;
                     case DataType.Float:
-                        DataConvert.WriteFloatToByteArray(sendSegment, selectWrite.ByteOffset, float.Parse(value));
+                        DataConvert.WriteFloatToByteArray(frameToSend, selectWrite.ByteOffset, float.Parse(value));
                         break;
                     case DataType.Double:
-                        DataConvert.WriteDoubleToByteArray(sendSegment, selectWrite.ByteOffset, double.Parse(value));
+                        DataConvert.WriteDoubleToByteArray(frameToSend, selectWrite.ByteOffset, double.Parse(value));
                         break;
                 }
 
-                client.Send(sendSegment.Array, sendSegment.Offset, sendSegment.Count, SocketFlags.None);
-                sendSegment = new ArraySegment<byte>(sendBuffer);
+                client.Send(frameToSend, 0, frameToSend.Length, SocketFlags.None);
+                lastFrame = frameToSend;
                 MessageBox.Show("写入成功");
             }
             catch (System.Exception ex)
@@ -146,43 +142,36 @@ namespace ComponentPanel.Siemens.Communication
             catch (System.Exception ex)
             {
                 EnableButton(false);
-                throw ex;
+                MessageBox.Show("连接失败，" + ex.Message);
             }
         }
 
         private async Task ReceiveAsync()
         {
-            int total = 0;
-            var segment = new System.ArraySegment<byte>(recebuffer);
             while (isReceiving)
             {
                 try
                 {
+                    var segment = new ArraySegment<byte>(recebuffer, receiveTotal, recebuffer.Length - receiveTotal);
                     int length = await client.ReceiveAsync(segment, SocketFlags.None);
                     if(length == 0)
                         break;
 
-                    total = total + length;
-                    if(total >= dataLength)
-                    {
-                        var result = new ArraySegment<byte>(recebuffer, 0, dataLength);
-                        if(sendSegment.Count == 0)
-                        {
-                            Buffer.BlockCopy(result.Array, result.Offset,sendSegment.Array, sendSegment.Offset,sendSegment.Count);
-                        }
-                        await UpdateAsync(result);
-                        total = 0;
+                    receiveTotal += length;
 
-                        if (sendBuffer == null)
-                        {
-                            sendBuffer = new byte[result.Count];
-                            Buffer.BlockCopy(segment.Array, segment.Offset, sendBuffer, 0, segment.Count);
-                        }
-                        segment = new ArraySegment<byte>(recebuffer);
-                    }
-                    else
+                    while (receiveTotal >= dataLength)
                     {
-                        segment = new ArraySegment<byte>(recebuffer, total, recebuffer.Length - total);
+                        var frame = new byte[dataLength];
+                        Buffer.BlockCopy(recebuffer, 0, frame, 0, dataLength);
+                        lastFrame = frame;
+
+                        await UpdateAsync(frame);
+
+                        int remaining = receiveTotal - dataLength;
+                        if (remaining > 0)
+                            Buffer.BlockCopy(recebuffer, dataLength, recebuffer, 0, remaining);
+
+                        receiveTotal = remaining;
                     }
                 }
                 catch (SocketException ex) when (ex.SocketErrorCode == SocketError.OperationAborted ||
@@ -202,7 +191,7 @@ namespace ComponentPanel.Siemens.Communication
             }
         }
 
-        private Task UpdateAsync(ArraySegment<byte> segment)
+        private Task UpdateAsync(byte[] bytes)
         {
             if (this.IsDisposed) return Task.CompletedTask;
 
@@ -213,34 +202,34 @@ namespace ComponentPanel.Siemens.Communication
                     switch (item.DataType)
                     {
                         case DataType.Bool:
-                            item.TextBox.Text = DataConvert.GetBoolFromByteArray(segment, item.ByteOffset, item.BitOffset).ToString();
+                            item.TextBox.Text = DataConvert.GetBoolFromByteArray(bytes, item.ByteOffset, item.BitOffset).ToString();
                             break;
                         case DataType.Byte:
-                            item.TextBox.Text = DataConvert.GetByteFromByteArray(segment, item.ByteOffset).ToString();
+                            item.TextBox.Text = DataConvert.GetByteFromByteArray(bytes, item.ByteOffset).ToString();
                             break;
                         case DataType.Short:
-                            item.TextBox.Text = DataConvert.GetShortFromByteArray(segment, item.ByteOffset).ToString();
+                            item.TextBox.Text = DataConvert.GetShortFromByteArray(bytes, item.ByteOffset).ToString();
                             break;
                         case DataType.UShort:
-                            item.TextBox.Text = DataConvert.GetUShortFromByteArray(segment, item.ByteOffset).ToString();
+                            item.TextBox.Text = DataConvert.GetUShortFromByteArray(bytes, item.ByteOffset).ToString();
                             break;
                         case DataType.Int:
-                            item.TextBox.Text = DataConvert.GetIntFromByteArray(segment, item.ByteOffset).ToString();
+                            item.TextBox.Text = DataConvert.GetIntFromByteArray(bytes, item.ByteOffset).ToString();
                             break;
                         case DataType.UInt:
-                            item.TextBox.Text = DataConvert.GetUIntFromByteArray(segment, item.ByteOffset).ToString();
+                            item.TextBox.Text = DataConvert.GetUIntFromByteArray(bytes, item.ByteOffset).ToString();
                             break;
                         case DataType.Long:
-                            item.TextBox.Text = DataConvert.GetLongFromByteArray(segment, item.ByteOffset).ToString();
+                            item.TextBox.Text = DataConvert.GetLongFromByteArray(bytes, item.ByteOffset).ToString();
                             break;
                         case DataType.ULong:
-                            item.TextBox.Text = DataConvert.GetULongFromByteArray(segment, item.ByteOffset).ToString();
+                            item.TextBox.Text = DataConvert.GetULongFromByteArray(bytes, item.ByteOffset).ToString();
                             break;
                         case DataType.Float:
-                            item.TextBox.Text = DataConvert.GetFloatFromByteArray(segment, item.ByteOffset).ToString();
+                            item.TextBox.Text = DataConvert.GetFloatFromByteArray(bytes, item.ByteOffset).ToString();
                             break;
                         case DataType.Double:
-                            item.TextBox.Text = DataConvert.GetDoubleFromByteArray(segment, item.ByteOffset).ToString();
+                            item.TextBox.Text = DataConvert.GetDoubleFromByteArray(bytes, item.ByteOffset).ToString();
                             break;
                     }
                 }
@@ -255,10 +244,13 @@ namespace ComponentPanel.Siemens.Communication
             foreach (TextBoxModel item in tbms)
             {
                 int[] parts = item.TextBox.Tag.ToString().Split(':', '.').Select(int.Parse).ToArray();
-                item.DataType = (DataType)parts[0];
-                item.Index = parts[1];
-                item.ByteOffset = parts[2];
-                item.BitOffset = parts[3];
+                if(parts.Length == 4)
+                {
+                    item.DataType = (DataType)parts[0];
+                    item.Index = parts[1];
+                    item.ByteOffset = parts[2];
+                    item.BitOffset = parts[3];
+                }
                 item.TextBox.Text = "";
             }
             selectWrite = tbms[0];
