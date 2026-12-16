@@ -109,6 +109,29 @@
       <DependentUpon>S7Form.cs</DependentUpon>
     </EmbeddedResource>
     <None Include="packages.config" />
+    <None Include="PLC\AdditionalFiles\PLCM\plcmArchive.pma15_0" />
+    <None Include="PLC\CsharpCommunication.ap16" />
+    <None Include="PLC\IM\SearchIndex\segments.gen" />
+    <None Include="PLC\IM\SearchIndex\segments_3r" />
+    <None Include="PLC\IM\SearchIndex\_64.fdt" />
+    <None Include="PLC\IM\SearchIndex\_64.fdx" />
+    <None Include="PLC\IM\SearchIndex\_64.fnm" />
+    <None Include="PLC\IM\SearchIndex\_64.frq" />
+    <None Include="PLC\IM\SearchIndex\_64.prx" />
+    <None Include="PLC\IM\SearchIndex\_64.tii" />
+    <None Include="PLC\IM\SearchIndex\_64.tis" />
+    <None Include="PLC\IM\SearchIndex\_64.tvd" />
+    <None Include="PLC\IM\SearchIndex\_64.tvf" />
+    <None Include="PLC\IM\SearchIndex\_64.tvx" />
+    <None Include="PLC\IM\SearchIndex\_64_1.del" />
+    <None Include="PLC\IM\SearchIndex\_65.cfs" />
+    <None Include="PLC\IM\SearchIndex\_65_1.del" />
+    <None Include="PLC\IM\SearchIndex\_66.cfs" />
+    <None Include="PLC\IM\SPL\options" />
+    <None Include="PLC\System\PEData.idx" />
+    <None Include="PLC\System\PEData.plf" />
+    <None Include="PLC\Vci\Vci.db" />
+    <None Include="PLC\XRef\XRef.db" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -123,7 +146,18 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="PLC\System\PEData\Meta\ChangeListConsumer\HmiBase.xml" />
+    <Content Include="PLC\System\PEData\Meta\ChangeListConsumer\Iecpl.xml" />
+    <Content Include="PLC\System\PEData\Meta\ChangeListConsumer\Siemens.Simatic.Lang.IPI.Target.xml" />
+    <Content Include="PLC\System\PEData\Meta\ChangeListConsumer\Siemens.Simatic.Lang.Online.xml" />
+    <Content Include="PLC\System\PEData\Meta\ChangeListConsumer\Siemens.Simatic.Lang.xml" />
+    <Content Include="PLC\System\PEData\Meta\ChangeListProvider\Siemens.Automation.DomainModel.xml" />
     <Content Include="Resources\logo.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="PLC\Logs\" />
+    <Folder Include="PLC\TMP\" />
+    <Folder Include="PLC\UserFiles\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
