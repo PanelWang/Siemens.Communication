@@ -44,6 +44,11 @@ namespace ComponentPanel.Siemens.Communication
             LoadTextBoxCollection();
         }
 
+        /// <summary>
+        /// telnet 192.168.137.9 2000  是否是通的，2000 是PLC程序设置的端口号
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void Btn_Connect_Click(object sender, System.EventArgs e)
         {
             isReceiving = true;

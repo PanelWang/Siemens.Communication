@@ -88,10 +88,14 @@
             this.label3 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.Cb_Cpu = new System.Windows.Forms.ComboBox();
+            this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.Btn_ReadM = new System.Windows.Forms.Button();
+            this.label7 = new System.Windows.Forms.Label();
             this.Gb_Write.SuspendLayout();
             this.P_Content.SuspendLayout();
             this.Gb_Config.SuspendLayout();
             this.Gb_Data.SuspendLayout();
+            this.groupBox1.SuspendLayout();
             this.SuspendLayout();
             // 
             // label26
@@ -397,20 +401,21 @@
             // 
             // P_Content
             // 
+            this.P_Content.Controls.Add(this.groupBox1);
             this.P_Content.Controls.Add(this.label27);
             this.P_Content.Controls.Add(this.Gb_Write);
             this.P_Content.Controls.Add(this.Gb_Config);
             this.P_Content.Controls.Add(this.Gb_Data);
             this.P_Content.Location = new System.Drawing.Point(12, 12);
             this.P_Content.Name = "P_Content";
-            this.P_Content.Size = new System.Drawing.Size(525, 438);
+            this.P_Content.Size = new System.Drawing.Size(525, 495);
             this.P_Content.TabIndex = 4;
             this.P_Content.Visible = false;
             // 
             // label27
             // 
             this.label27.AutoSize = true;
-            this.label27.Location = new System.Drawing.Point(140, 410);
+            this.label27.Location = new System.Drawing.Point(137, 411);
             this.label27.Name = "label27";
             this.label27.Size = new System.Drawing.Size(263, 12);
             this.label27.TabIndex = 3;
@@ -776,6 +781,36 @@
             this.Cb_Cpu.Size = new System.Drawing.Size(79, 20);
             this.Cb_Cpu.TabIndex = 7;
             // 
+            // groupBox1
+            // 
+            this.groupBox1.Controls.Add(this.label7);
+            this.groupBox1.Controls.Add(this.Btn_ReadM);
+            this.groupBox1.Location = new System.Drawing.Point(14, 429);
+            this.groupBox1.Name = "groupBox1";
+            this.groupBox1.Size = new System.Drawing.Size(489, 53);
+            this.groupBox1.TabIndex = 4;
+            this.groupBox1.TabStop = false;
+            this.groupBox1.Text = "M区读取测试";
+            // 
+            // Btn_ReadM
+            // 
+            this.Btn_ReadM.Location = new System.Drawing.Point(36, 21);
+            this.Btn_ReadM.Name = "Btn_ReadM";
+            this.Btn_ReadM.Size = new System.Drawing.Size(65, 23);
+            this.Btn_ReadM.TabIndex = 6;
+            this.Btn_ReadM.Text = "读取MW0";
+            this.Btn_ReadM.UseVisualStyleBackColor = true;
+            this.Btn_ReadM.Click += new System.EventHandler(this.Btn_ReadM_Click);
+            // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(111, 26);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(131, 12);
+            this.label7.TabIndex = 7;
+            this.label7.Text = "M区是西门子内置存储区";
+            // 
             // S7Form
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
@@ -799,6 +834,8 @@
             this.Gb_Config.PerformLayout();
             this.Gb_Data.ResumeLayout(false);
             this.Gb_Data.PerformLayout();
+            this.groupBox1.ResumeLayout(false);
+            this.groupBox1.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -864,5 +901,8 @@
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.ComboBox Cb_Cpu;
+        private System.Windows.Forms.GroupBox groupBox1;
+        private System.Windows.Forms.Button Btn_ReadM;
+        private System.Windows.Forms.Label label7;
     }
 }

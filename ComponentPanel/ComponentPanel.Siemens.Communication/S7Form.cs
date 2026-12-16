@@ -38,6 +38,11 @@ namespace ComponentPanel.Siemens.Communication
             this.PerformLayout();
         }
 
+        /// <summary>
+        /// telnet 192.168.137.9 102  是否是通的，102是 PLC的默认端口号
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void Btn_Connect_Click(object sender, System.EventArgs e)
         {
             Btn_Connect.Enabled = false;
@@ -135,6 +140,12 @@ namespace ComponentPanel.Siemens.Communication
             {
                 MessageBox.Show("写入PLC数据异常，" + ex.Message);
             }
+        }
+
+        private void Btn_ReadM_Click(object sender, EventArgs e)
+        {
+            var mw = s7NetLib.ReadSingle("MW0");
+            MessageBox.Show($"MW0: {mw}");
         }
 
         private void UpdateTextBox(byte[] bytes)
@@ -276,6 +287,7 @@ namespace ComponentPanel.Siemens.Communication
                 Btn_Connect.Enabled = !isConnect;
                 Btn_DisConnect.Enabled = isConnect;
                 Btn_Write.Enabled = isConnect;
+                Btn_ReadM.Enabled = isConnect;
             });
         }
 
@@ -286,5 +298,7 @@ namespace ComponentPanel.Siemens.Communication
                 s7NetLib.Disconnect();
             }
         }
+
+        
     }
 }
