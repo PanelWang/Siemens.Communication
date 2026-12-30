@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siemens.S7Communication", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siemens.S7Core", "Siemens.S7Core\Siemens.S7Core.csproj", "{3BC7DB77-996B-4F74-96A8-07098669477D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siemens.ModbusTCP", "Siemens.ModbusTCP\Siemens.ModbusTCP.csproj", "{2EC4DA81-4EFF-4A62-AC75-2B29E7DB0B3E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{3BC7DB77-996B-4F74-96A8-07098669477D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3BC7DB77-996B-4F74-96A8-07098669477D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3BC7DB77-996B-4F74-96A8-07098669477D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2EC4DA81-4EFF-4A62-AC75-2B29E7DB0B3E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2EC4DA81-4EFF-4A62-AC75-2B29E7DB0B3E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2EC4DA81-4EFF-4A62-AC75-2B29E7DB0B3E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2EC4DA81-4EFF-4A62-AC75-2B29E7DB0B3E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
